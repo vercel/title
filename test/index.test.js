@@ -99,6 +99,14 @@ describe('Converting a string to title case', () => {
     expect(title(from)).toBe(to)
   })
 
+  test('should capitalize relevant words after a standalone parenthetical', () => {
+    expect(title('Walter (Walt) Thompson')).toBe('Walter (Walt) Thompson')
+    expect(title('a guide (draft text) for authors')).toBe('A Guide (Draft Text) for Authors')
+    expect(title('the (best) of')).toBe('The (Best) Of')
+    expect(title('the (draft(s))  next version')).toBe('The (Draft(s))  Next Version')
+    expect(title('a guide (draft)for authors')).toBe('A Guide (Draft)for Authors')
+  })
+
   test('supports international characters', () => {
     let from = 'çeşme city'
     let to = 'Çeşme City'

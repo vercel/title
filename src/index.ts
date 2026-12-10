@@ -23,16 +23,34 @@ function parseMatch(match: string): string | null {
   return match
 }
 
+function followsStandaloneParenthetical(lead: string, offset: number, str: string): boolean {
+  if (!/^\)\s+$/.test(lead)) {
+    return false
+  }
+
+  // Keep adjacent suffixes such as "cat(s)" distinct from standalone phrases.
+  let depth = 1
+  for (let i = offset - 1; i >= 0; i--) {
+    if (str[i] === ')') {
+      depth++
+    } else if (str[i] === '(' && --depth === 0) {
+      return i === 0 || /\s/.test(str[i - 1])
+    }
+  }
+  return false
+}
+
 export default (str: string, options:  { special?: string[] } = {}) => {
   str = str.toLowerCase().replace(regex, (m, lead = '', forced, lower, rest, offset, string) => {
     const isLastWord = m.length + offset >= string.length;
 
-    const parsedMatch = parseMatch(m)
+    const afterParenthetical = followsStandaloneParenthetical(lead, offset, string)
+    const parsedMatch = afterParenthetical ? m : parseMatch(m)
     if (!parsedMatch) {
       return m
     }
-    if (!forced) {
-      const fullLower = lower + rest
+    if (!forced || afterParenthetical) {
+      const fullLower = (lower || forced) + rest
 
       if (lowerCase.has(fullLower) && !isLastWord) {
         return parsedMatch
