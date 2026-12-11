@@ -33,6 +33,21 @@ describe('Converting a string to title case', () => {
     expect(title(from)).toBe(to)
   })
 
+  test('should match punctuation in special words literally', () => {
+    expect(title('Package JSON')).toBe('Package Json')
+    expect(title('PACKAGE.JSON')).toBe('package.json')
+    expect(title('Next JS')).toBe('Next JS')
+    expect(title('NEXT.JS')).toBe('Next.js')
+    expect(title('yarn lock')).toBe('Yarn Lock')
+    expect(title('YARN.LOCK')).toBe('yarn.lock')
+
+    const options = { special: ['v1.2', 'A+B'] }
+    expect(title('release v1 2 today', options)).toBe('Release V1 2 Today')
+    expect(title('release V1.2 today', options)).toBe('Release v1.2 Today')
+    expect(title('release ab today', options)).toBe('Release Ab Today')
+    expect(title('release a+b today', options)).toBe('Release A+B Today')
+  })
+
   test('should understand Vercel product names with other special characters', () => {
     let from = 'aPi 2.0: lOG-in with zeit, new dOCs & more'
     let to = 'API 2.0: Log-In with ZEIT, New Docs & More'
