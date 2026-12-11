@@ -5,7 +5,8 @@ import { specials } from './specials.js'
 const word = "[^\\s'’\\(\\)!?;:\"-]"
 const regex = new RegExp(`(?:(?:(\\s?(?:^|[.\\(\\)!?;:"-])\\s*)(${word}))|(${word}))(${word}*[’']*${word}*)`, "g")
 
-const convertToRegExp = (specials: string[]): [RegExp, string][] => specials.map(s => [new RegExp(`\\b${s}\\b`, 'gi'), s])
+const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const convertToRegExp = (specials: string[]): [RegExp, string][] => specials.map(s => [new RegExp(`\\b${escapeRegExp(s)}\\b`, 'gi'), s])
 
 function parseMatch(match: string): string | null {
   const firstCharacter = match[0]
